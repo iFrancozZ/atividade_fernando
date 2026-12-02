@@ -29,3 +29,28 @@
     Demais atributos: adicionar descricao, valorTotal, status (usando o enum StatusPedido) e dataCriacao.
 
   Comportamento e acesso: criar o construtor padrão exigido pelo JPA, o método com @PrePersist (para preencher dados automaticamente antes de salvar, como a data de criação ou status inicial) e os getters/setters.
+
+
+### Dia 2 do projeto - 01/12/2026
+
+- **Ambiente e compilação:** configurei a identidade do Git na máquina (`user.name` e `user.email`), vinculei o JDK 21 no IntelliJ e rodei `.\mvnw.cmd test`. O teste padrão `contextLoads` falhou com `Failed to determine a suitable driver class` porque o projeto já tem Spring Data JPA, mas ainda não integrei nenhum banco de dados (PostgreSQL entrará na etapa do Docker). Isso reforçou na prática por que testes unitários de Service não devem depender do banco real.
+
+- **Conclusão da entidade `Pedido`:**
+  - Adicionei `@Entity` e `@Table(name = "pedidos")` para mapear a classe à tabela no banco.
+  - Completei os atributos além do `id`: `cliente`, `descricao`, `valorTotal` (usando `BigDecimal` com `precision = 20, scale = 2` no lugar de `double`/`float` para evitar imprecisão com valores monetários), `status` (com `@Enumerated(EnumType.STRING)` para salvar o nome do enum no banco em vez da posição numérica) e `dataCriacao` (`LocalDateTime` com `updatable = false`).
+  - Implementei o método `@PrePersist` (`aoCriar()`) para preencher automaticamente `dataCriacao` e o status inicial `PENDENTE` antes de inserir um registro novo.
+  - Adicionei `@Getter`, `@Setter` e `@NoArgsConstructor` do Lombok (evitando `@Data` em entidades JPA como boa prática).
+
+- **Camada `repository` (`PedidoRepository`):** criei a interface estendendo `JpaRepository<Pedido, Long>`, que entrega os métodos básicos de CRUD sem precisar escrever SQL manual. Aprendi na prática que a estrutura de pastas precisa bater exatamente com a declaração do `package` e ficar dentro de `com.example.pedidos.pedidosapi` para o Spring fazer o scan automático.
+
+- **Exceção personalizada (`PedidoNaoEncontradoException`):** criei a exceção estendendo `RuntimeException` no pacote `exception` para sinalizar buscas/alterações em IDs inexistentes. Reforcei que o nome da classe `public` em Java precisa ser idêntico ao nome do arquivo `.java`.
+
+- **Camada `service` (`PedidoService`):**
+  - Recebi o `PedidoRepository` via construtor (injeção de dependência), o que vai permitir simular o repositório com `@Mock` nos testes unitários.
+  - Implementei as operações de CRUD (`criar`, `listarTodos`, `buscarPorId`, `atualizar` e `deletar`), usando `Optional.orElseThrow(...)` para lançar `PedidoNaoEncontradoException`.
+  - Adicionei validação de regra de negócio (`validarValorTotal`) usando `BigDecimal.compareTo` para barrar valores nulos ou menores/iguais a zero (`IllegalArgumentException`).
+  - Adicionei logs simples com SLF4J (`org.slf4j.Logger`, tomando cuidado para não importar `java.util.logging.Logger`) registrando eventos e IDs sem expor dados sensíveis.
+
+- **Próximos passos:**
+  - Criar `PedidoController` (endpoints REST do CRUD) e `GlobalExceptionHandler` (retornar HTTP 404 e 400).
+  - Implementar os testes unitários do `PedidoService` com JUnit 5 e Mockito (Aula 10).
