@@ -54,3 +54,25 @@
 - **Próximos passos:**
   - Criar `PedidoController` (endpoints REST do CRUD) e `GlobalExceptionHandler` (retornar HTTP 404 e 400).
   - Implementar os testes unitários do `PedidoService` com JUnit 5 e Mockito (Aula 10).
+
+## Dia 3 do Projeto — 03/12/2026: Camada Web, Exceções e Testes Unitários (Aula 10)
+
+### O que foi implementado
+- **`PedidoController`:** endpoints REST do CRUD de pedidos.
+- **`GlobalExceptionHandler`:** intercepta exceções globalmente com `@RestControllerAdvice`, retornando JSON padronizado via `record ErroResposta` e `@ResponseStatus` (`404` para `PedidoNaoEncontradoException` e `400` para `IllegalArgumentException`).
+- **`PedidoServiceTest`:** suíte com 5 testes unitários no padrão AAA (*Arrange, Act, Assert*):
+  - **Sucesso (3):** criação de pedido definindo status `PENDENTE`, busca por ID existente e listagem de todos os pedidos.
+  - **Erro (2):** rejeição de pedido com valor inválido (`IllegalArgumentException` + `verify(..., never())`) e busca por ID inexistente (`PedidoNaoEncontradoException`).
+
+### Diferença entre JUnit 5 e Mockito
+- **JUnit 5:** framework que estrutura, executa e valida os testes (`@Test`, `assertEquals`, `assertNotNull`, `assertThrows`).
+- **Mockito:** biblioteca que simula as dependências da classe testada, permitindo definir respostas controladas (`when(...).thenReturn(...)`, `thenAnswer(...)`) e auditar chamadas (`verify(...)`, `never()`).
+
+### Função dos Mocks (`@Mock` e `@InjectMocks`)
+- **`@Mock`:** cria um `PedidoRepository` simulado em memória, substituindo o acesso real ao banco de dados.
+- **`@InjectMocks`:** instancia o `PedidoService` real e injeta automaticamente o repositório simulado pelo construtor.
+
+### Por que testes unitários de Service não devem depender do PostgreSQL
+- **Isolamento:** uma falha no teste deve indicar um erro na regra de negócio, e não indisponibilidade do banco, rede ou credenciais incorretas.
+- **Velocidade:** com `@ExtendWith(MockitoExtension.class)`, os testes rodam em memória em cerca de 1 segundo, sem carregar o contexto do Spring Boot nem abrir conexões JDBC.
+- **Determinismo:** o resultado não depende de dados previamente gravados no banco, garantindo o mesmo comportamento em qualquer máquina.
