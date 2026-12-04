@@ -76,3 +76,10 @@
 - **Isolamento:** uma falha no teste deve indicar um erro na regra de negócio, e não indisponibilidade do banco, rede ou credenciais incorretas.
 - **Velocidade:** com `@ExtendWith(MockitoExtension.class)`, os testes rodam em memória em cerca de 1 segundo, sem carregar o contexto do Spring Boot nem abrir conexões JDBC.
 - **Determinismo:** o resultado não depende de dados previamente gravados no banco, garantindo o mesmo comportamento em qualquer máquina.
+
+
+## Aula 11 — Build, Docker, PostgreSQL e Actuator
+
+- Configurado `application.properties` com variáveis de ambiente para PostgreSQL e exposição do Spring Boot Actuator (`/actuator/health`).
+- Criados `Dockerfile` (imagem `eclipse-temurin:21-jre-alpine`) e `docker-compose.yml` orquestrando `pedidos-api` (porta 8080) e `pedidos-postgres` (`postgres:16-alpine`, porta 5432, com healthcheck).
+- Validados: build do `.jar` (`./mvnw clean package -DskipTests`), execução via Docker Compose (`docker ps`), healthcheck com PostgreSQL (`UP`), endpoint `GET /pedidos` (`200 OK`) e execução isolada via `java -jar`.
